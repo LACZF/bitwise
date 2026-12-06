@@ -10,4 +10,5 @@
 /entry/.preview
 /.appanalyzer
 *.hap
-*.app
+*.app/.bitfun
+/build-profile.json5
