@@ -1,6 +1,6 @@
 {
   "app": {
-    "bundleName": "com.bitwise.calculator",
+    "bundleName": "com.example.Bitwise",
     "vendor": "bitwise",
     "versionCode": 1000000,
     "versionName": "1.0.0",
