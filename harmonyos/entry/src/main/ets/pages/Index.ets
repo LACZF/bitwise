@@ -42,16 +42,19 @@ struct AboutDialog {
         .fontColor('#333333')
         .width('100%')
         .textAlign(TextAlign.Start)
-      Text('程序员位运算/进制转换计算器（由 Python 版 bitwise_calculator 移植）。')
+        .copyOption(CopyOptions.LocalDevice)
+      Text('程序员位运算/进制转换计算器')
         .fontSize(14)
         .fontColor('#333333')
         .width('100%')
         .textAlign(TextAlign.Start)
+        .copyOption(CopyOptions.LocalDevice)
       Text('功能：')
         .fontSize(14)
         .fontColor('#333333')
         .width('100%')
         .textAlign(TextAlign.Start)
+        .copyOption(CopyOptions.LocalDevice)
       Text('- 2/8/10/16 进制输入与实时转换（支持 0x/0b/0o 前缀自动识别）\n' +
         '- 位大小 8~1024，16/32/64 位端序转换\n' +
         '- 表达式计算：+ - * / & | ^ << >> ()\n' +
@@ -61,6 +64,7 @@ struct AboutDialog {
         .fontColor('#333333')
         .width('100%')
         .textAlign(TextAlign.Start)
+        .copyOption(CopyOptions.LocalDevice)
       Text('GitHub: https://github.com/LACZF/bitwise')
         .fontSize(14)
         .fontColor('#1F6FEB')
@@ -145,7 +149,25 @@ struct Index {
 
   onInputChange(v: string): void {
     this.currentValue = v;
-    this.syncFromInput();
+    this.errorMsg = '';
+    this.calcLive();
+  }
+
+  // 输入变化时实时计算（对应 Python 版 on_history_keyrelease）：
+  // 含运算符则实时求值并更新结果框与位显示；表达式不完整时保持当前显示，避免位显示回退为 0
+  calcLive(): void {
+    if (BitwiseCore.hasOperator(this.currentValue)) {
+      try {
+        const r0 = ExpressionParser.evaluate(this.currentValue, this.scientific);
+        const r = BitwiseCore.truncateResult(r0, this.bitSize, this.scientific);
+        this.applyResult(r);
+      } catch (e) {
+        // 表达式未完成或暂不可计算，保持当前显示
+      }
+    } else {
+      this.syncFromInput();
+      this.resultText = BitwiseCore.formatText(this.workCalc, this.base);
+    }
   }
 
   syncFromInput(): void {
@@ -163,9 +185,7 @@ struct Index {
     this.workCalc = BitwiseCore.truncateInput(cv, this.bitSize, this.scientific);
     this.resultText = BitwiseCore.formatText(this.workCalc, this.base);
     this.errorMsg = '';
-    // 与 Python 版一致：计算后将输入框同步为结果，避免输入框残留表达式，
-    // 导致后续 syncFromInput 重新解析失败而使位显示回退为 0
-    this.currentValue = this.resultText;
+    // 输入框内容保持不变，计算结果仅显示到结果框
     this.refreshDisplays();
   }
 
@@ -276,7 +296,11 @@ struct Index {
 
   onBaseChange(b: number): void {
     this.base = b;
-    this.syncFromInput();
+    // 表达式无法按新进制重新解析，保持当前计算值；普通数值按新进制重新解析
+    if (!BitwiseCore.hasOperator(this.currentValue)) {
+      this.syncFromInput();
+    }
+    this.resultText = BitwiseCore.formatText(this.workCalc, this.base);
   }
 
   addHistory(value: string): void {

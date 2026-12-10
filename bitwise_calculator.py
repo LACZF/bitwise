@@ -309,7 +309,7 @@ class BinaryCalculator:
         # 位显示大小控制
         bit_size_control_frame = ttk.Frame(bit_frame)
         bit_size_control_frame.pack(fill=tk.X, pady=(0, 5))
-        ttk.Label(bit_size_control_frame, text="显示大小:", font=self.ui_font).pack(side=tk.LEFT, padx=(0, 5))
+        ttk.Label(bit_size_control_frame, text="格宽:", font=self.ui_font).pack(side=tk.LEFT, padx=(0, 5))
         bit_display_spinbox = ttk.Spinbox(bit_size_control_frame, from_=10, to=60, width=5,
                                           textvariable=self.bit_display_size_var,
                                           command=self.on_bit_display_size_change, font=self.ui_font)
@@ -318,7 +318,7 @@ class BinaryCalculator:
         ttk.Label(bit_size_control_frame, text="像素", font=self.ui_font).pack(side=tk.LEFT, padx=(0, 15))
 
         # 字体大小控制
-        ttk.Label(bit_size_control_frame, text="字体大小:", font=self.ui_font).pack(side=tk.LEFT, padx=(0, 5))
+        ttk.Label(bit_size_control_frame, text="字体", font=self.ui_font).pack(side=tk.LEFT, padx=(0, 5))
         font_size_spinbox = ttk.Spinbox(bit_size_control_frame, from_=8, to=24, width=3,
                                         textvariable=self.font_size_var,
                                         command=self.on_font_size_change, font=self.ui_font)
