@@ -796,8 +796,8 @@ struct Index {
             Toggle({ type: ToggleType.Switch, isOn: this.scientific })
               .onChange((isOn: boolean) => {
                 this.scientific = isOn;
-                this.workCalc = BitwiseCore.truncateInput(this.workCalc, this.bitSize, this.scientific);
-                this.refreshDisplays();
+                // 切换科学计算模式后按新模式重新计算（除法/^ 语义随模式变化）
+                this.calcLive();
               })
             Text('科学计算')
               .fontSize(this.fontSize)
